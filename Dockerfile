@@ -1,21 +1,32 @@
 FROM python:3.9-slim
 
-WORKDIR /app
+# Set environment variables
+ENV PYTHONUNBUFFERED=1 \
+    HF_HOME=/data/.cache/huggingface \
+    HUGGINGFACE_HUB_CACHE=/data/.cache/huggingface/hub \
+    TRANSFORMERS_CACHE=/data/.cache/huggingface \
+    HOME=/home/user
 
-RUN apt-get update && apt-get install -y \
-    build-essential \
-    curl \
-    software-properties-common \
+# Install only essential dependencies
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+    gcc \
+    python3-dev \
     git \
     && rm -rf /var/lib/apt/lists/*
 
-COPY requirements.txt ./
-COPY src/ ./src/
+# Create directories with proper permissions
+RUN mkdir -p /data/.cache/huggingface/hub /home/user && \
+    chown -R 1000:1000 /data /home/user && \
+    chmod -R 775 /data /home/user
 
-RUN pip3 install -r requirements.txt
+WORKDIR /app
 
-EXPOSE 8501
+# Install Python dependencies
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
-HEALTHCHECK CMD curl --fail http://localhost:8501/_stcore/health
+COPY . .
 
-ENTRYPOINT ["streamlit", "run", "src/streamlit_app.py", "--server.port=8501", "--server.address=0.0.0.0"]
+EXPOSE 7860
+CMD ["streamlit", "run", "app.py", "--server.port=7860", "--server.address=0.0.0.0"]
