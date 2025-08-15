@@ -7,13 +7,10 @@ ENV PYTHONUNBUFFERED=1 \
     TRANSFORMERS_CACHE=/data/.cache/huggingface \
     HOME=/home/user
 
-# Install only essential dependencies
+# Install minimal dependencies
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends \
-    gcc \
-    python3-dev \
-    git \
-    && rm -rf /var/lib/apt/lists/*
+    apt-get install -y --no-install-recommends gcc python3-dev && \
+    rm -rf /var/lib/apt/lists/*
 
 # Create directories with proper permissions
 RUN mkdir -p /data/.cache/huggingface/hub /home/user && \
@@ -26,7 +23,13 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
+# Copy ALL files including app.py
 COPY . .
 
+# Verify app.py exists
+RUN ls -la /app
+
 EXPOSE 7860
-CMD ["streamlit", "run", "app.py", "--server.port=7860", "--server.address=0.0.0.0"]
+
+# Run the application
+CMD ["streamlit", "run", "/app/app.py", "--server.port=7860", "--server.address=0.0.0.0"]
