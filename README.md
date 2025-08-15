@@ -1,14 +1,14 @@
 ---
-title: Streamlit Template Space
+title: Qa Pdf
 emoji: 🚀
 colorFrom: red
 colorTo: red
 sdk: docker
 app_port: 8501
 tags:
-  - streamlit
+- streamlit
 pinned: false
-short_description: Streamlit template space
+short_description: Upload a PDF and ask questions about its content
 ---
 
 # Welcome to Streamlit!
